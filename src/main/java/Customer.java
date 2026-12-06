@@ -28,47 +28,25 @@ public class Customer {
         if (!account.getCurrency().equals(currency)) {
             throw new RuntimeException("Can't extract withdraw " + currency);
         }
-        if (account.getType().isPremium()) {
-            switch (customerType) {
-                case COMPANY:
-                    // we are in overdraft
-                    if (account.getMoney() < 0) {
-                        // 50 percent discount for overdraft for premium account
-                        account.setMoney((account.getMoney() - sum) - sum * account.overdraftFee() * companyOverdraftDiscount / 2);
-                    } else {
-                        account.setMoney(account.getMoney() - sum);
-                    }
-                    break;
-                case PERSON:
-                    // we are in overdraft
-                    if (account.getMoney() < 0) {
-                        account.setMoney((account.getMoney() - sum) - sum * account.overdraftFee());
-                    } else {
-                        account.setMoney(account.getMoney() - sum);
-                    }
-                    break;
-            }
-        } else {
-            switch (customerType) {
-                case COMPANY:
-                    // we are in overdraft
-                    if (account.getMoney() < 0) {
-                        // no discount for overdraft for not premium account
-                        account.setMoney((account.getMoney() - sum) - sum * account.overdraftFee() * companyOverdraftDiscount);
-                    } else {
-                        account.setMoney(account.getMoney() - sum);
-                    }
-                    break;
-                case PERSON:
-                    // we are in overdraft
-                    if (account.getMoney() < 0) {
-                        account.setMoney((account.getMoney() - sum) - sum * account.overdraftFee());
-                    } else {
-                        account.setMoney(account.getMoney() - sum);
-                    }
-                    break;
-            }
+        double overdraftCharge = calculateOverdraftCharge(sum);
+        account.setMoney(calculateBalanceAfterWithdrawal(sum, overdraftCharge));
+    }
+
+    private double calculateOverdraftCharge(double sum) {
+        boolean premium = account.getType().isPremium();
+        return switch (customerType) {
+            case COMPANY -> premium
+                    ? sum * account.overdraftFee() * companyOverdraftDiscount / 2
+                    : sum * account.overdraftFee() * companyOverdraftDiscount;
+            case PERSON -> sum * account.overdraftFee();
+        };
+    }
+
+    private double calculateBalanceAfterWithdrawal(double sum, double overdraftCharge) {
+        if (account.getMoney() < 0) {
+            return (account.getMoney() - sum) - overdraftCharge;
         }
+        return account.getMoney() - sum;
     }
 
     public String getName() {
