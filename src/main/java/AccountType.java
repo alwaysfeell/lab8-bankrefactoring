@@ -1,16 +1,24 @@
 public class AccountType {
-    private boolean premium;
+    private final AccountTier tier;
 
     AccountType(boolean premium) {
-        this.premium = premium;
+        this(premium ? AccountTier.PREMIUM : AccountTier.NORMAL);
+    }
+
+    AccountType(AccountTier tier) {
+        this.tier = tier;
+    }
+
+    public AccountTier getTier() {
+        return tier;
     }
 
     public boolean isPremium() {
-        return premium;
+        return tier.isPremium();
     }
 
     @Override
     public String toString() {
-        return premium ? "premium" : "normal";
+        return tier.toString();
     }
 }
