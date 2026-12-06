@@ -77,7 +77,19 @@ public class Account {
     }
 
     public String printCustomer() {
-        return customer.getName() + " " + customer.getEmail();
+        return customer.describeContact();
+    }
+
+    String describeDaysOverdrawn() {
+        return "Account: IBAN: " + iban + ", Days Overdrawn: " + daysOverdrawn;
+    }
+
+    String describeMoney() {
+        return "Account: IBAN: " + iban + ", Money: " + money;
+    }
+
+    String describeMoneyAndType() {
+        return describeMoney() + ", Account type: " + type;
     }
 
     public String getCurrency() {

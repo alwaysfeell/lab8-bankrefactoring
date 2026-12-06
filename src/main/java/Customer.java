@@ -74,21 +74,22 @@ public class Customer {
     }
 
     public String printCustomerDaysOverdrawn() {
-        String fullName = name + " " + surname + " ";
-
-        String accountDescription = "Account: IBAN: " + account.getIban() + ", Days Overdrawn: " + account.getDaysOverdrawn();
-        return fullName + accountDescription;
+        return fullName() + account.describeDaysOverdrawn();
     }
 
     public String printCustomerMoney() {
-        String fullName = name + " " + surname + " ";
-        String accountDescription = "";
-        accountDescription += "Account: IBAN: " + account.getIban() + ", Money: " + account.getMoney();
-        return fullName + accountDescription;
+        return fullName() + account.describeMoney();
     }
 
     public String printCustomerAccount() {
-        return "Account: IBAN: " + account.getIban() + ", Money: "
-                + account.getMoney() + ", Account type: " + account.getType();
+        return account.describeMoneyAndType();
+    }
+
+    String describeContact() {
+        return name + " " + email;
+    }
+
+    private String fullName() {
+        return name + " " + surname + " ";
     }
 }
