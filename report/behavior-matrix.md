@@ -2,20 +2,20 @@
 
 Тест: `src/test/java/CustomerWithdrawCharacterizationTest.java`. Рахунок: IBAN RO023INGB434321431241, валюта EUR, daysOverdrawn 9. Компанія створюється конструктором для компаній з companyOverdraftDiscount = 0.5.
 
-Колонку «Після рефакторингу» буде заповнено після кроків Extract Method і Replace Conditional with Polymorphism запуском тих самих тестів без змін.
+Колонку «Після рефакторингу» заповнено після комітів `refactor: extract withdrawal calculation` і `refactor: replace fee conditionals with overdraft fee policy`: ті самі тести запускались без змін, і всі значення збіглися з вихідним кодом.
 
 ## Основна матриця (зняття 10 EUR)
 
 | № | CustomerType | AccountType | Баланс до | Зняття | Баланс після (вихідний код) | Після рефакторингу |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PERSON | normal | 34.0 | 10 EUR | 24.0 | – |
-| 2 | PERSON | normal | -10.0 | 10 EUR | -22.0 | – |
-| 3 | PERSON | premium | 34.0 | 10 EUR | 24.0 | – |
-| 4 | PERSON | premium | -10.0 | 10 EUR | -21.0 | – |
-| 5 | COMPANY, discount=0.5 | normal | 34.0 | 10 EUR | 24.0 | – |
-| 6 | COMPANY, discount=0.5 | normal | -10.0 | 10 EUR | -21.0 | – |
-| 7 | COMPANY, discount=0.5 | premium | 34.0 | 10 EUR | 24.0 | – |
-| 8 | COMPANY, discount=0.5 | premium | -10.0 | 10 EUR | -20.25 | – |
+| 1 | PERSON | normal | 34.0 | 10 EUR | 24.0 | 24.0 |
+| 2 | PERSON | normal | -10.0 | 10 EUR | -22.0 | -22.0 |
+| 3 | PERSON | premium | 34.0 | 10 EUR | 24.0 | 24.0 |
+| 4 | PERSON | premium | -10.0 | 10 EUR | -21.0 | -21.0 |
+| 5 | COMPANY, discount=0.5 | normal | 34.0 | 10 EUR | 24.0 | 24.0 |
+| 6 | COMPANY, discount=0.5 | normal | -10.0 | 10 EUR | -21.0 | -21.0 |
+| 7 | COMPANY, discount=0.5 | premium | 34.0 | 10 EUR | 24.0 | 24.0 |
+| 8 | COMPANY, discount=0.5 | premium | -10.0 | 10 EUR | -20.25 | -20.25 |
 
 Контрольний приклад: рядок 8 = (-10 - 10) - 10 · 0.10 · 0.5 / 2 = -20 - 0.25 = -20.25 (не -20.5 і не -21.0).
 
@@ -70,7 +70,7 @@
 | COMPANY, discount=0.25, premium, -10.0, 10 EUR | -20.125 |
 | customerType = null, normal, 34.0, 10 EUR | NullPointerException, баланс 34.0 без змін |
 
-Другий рядок фіксує, що у вихідному коді switch по null виконується навіть без овердрафту. Рефакторинг має зберегти цей момент виникнення винятку.
+Другий рядок фіксує, що у вихідному коді switch по null виконується навіть без овердрафту. Щоб зберегти цей момент виникнення винятку, у рефакторингу правило комісії вибирається до перевірки балансу.
 
 ## Підсумок запусків
 
@@ -96,5 +96,6 @@
 | premium | 7 | 14.5 | 4.5 + 10 |
 | premium | 8 | 15.5 | 4.5 + 10 + (8 - 7) · 1.0 |
 
-`mvn clean test`: Tests run: 51, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS (17 вихідних + 30 характеристичних withdraw + 4 bankcharge).
- 
+Під час фіксації (коміт `test: characterize withdraw scenarios`): Tests run: 51, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS (17 вихідних + 30 характеристичних withdraw + 4 bankcharge).
+
+Після `refactor: replace fee conditionals with overdraft fee policy`: Tests run: 63, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS; жоден характеристичний тест не змінювався.

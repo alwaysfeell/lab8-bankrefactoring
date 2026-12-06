@@ -28,18 +28,9 @@ public class Customer {
         if (!account.getCurrency().equals(currency)) {
             throw new RuntimeException("Can't extract withdraw " + currency);
         }
-        double overdraftCharge = calculateOverdraftCharge(sum);
+        double overdraftCharge = customerType.overdraftFeePolicy(companyOverdraftDiscount)
+                .overdraftCharge(sum, account);
         account.setMoney(calculateBalanceAfterWithdrawal(sum, overdraftCharge));
-    }
-
-    private double calculateOverdraftCharge(double sum) {
-        boolean premium = account.getType().isPremium();
-        return switch (customerType) {
-            case COMPANY -> premium
-                    ? sum * account.overdraftFee() * companyOverdraftDiscount / 2
-                    : sum * account.overdraftFee() * companyOverdraftDiscount;
-            case PERSON -> sum * account.overdraftFee();
-        };
     }
 
     private double calculateBalanceAfterWithdrawal(double sum, double overdraftCharge) {
