@@ -21,12 +21,12 @@ public class Account {
     public double bankcharge() {
         double result = 4.5;
 
-        result += overdraftCharge();
+        result += overdraftDaysCharge();
 
         return result;
     }
 
-    private double overdraftCharge() {
+    private double overdraftDaysCharge() {
         if (type.isPremium()) {
             double result = 10;
             if (getDaysOverdrawn() > 7)
