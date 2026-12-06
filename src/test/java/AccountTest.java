@@ -1,40 +1,41 @@
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class AccountTest {
+class AccountTest {
+
+    private static final double DELTA = 1e-9;
 
     @Test
-    public void testBankchargePremiumLessThanAWeek() {
+    void testBankchargePremiumLessThanAWeek() {
         Account account = getPremiumAccount(5);
-        assertThat(account.bankcharge(), is(14.5));
+        assertEquals(14.5, account.bankcharge(), DELTA);
     }
 
     @Test
-    public void testBankchargePremiumMoreThanAWeek() {
+    void testBankchargePremiumMoreThanAWeek() {
         Account account = getPremiumAccount(9);
-        assertThat(account.bankcharge(), is(16.5));
+        assertEquals(16.5, account.bankcharge(), DELTA);
     }
 
     @Test
-    public void testOverdraftFeePremium() {
+    void testOverdraftFeePremium() {
         Account account = getPremiumAccount(9);
-        assertThat(account.overdraftFee(), is(0.10));
+        assertEquals(0.10, account.overdraftFee(), DELTA);
     }
 
     @Test
-    public void testOverdraftFeeNotPremium() {
+    void testOverdraftFeeNotPremium() {
         Account account = getNormalAccount();
-        assertThat(account.overdraftFee(), is(0.20));
+        assertEquals(0.20, account.overdraftFee(), DELTA);
     }
 
     @Test
-    public void testPrintCustomer() {
+    void testPrintCustomer() {
         Account account = getNormalAccount();
         Customer customer = new Customer("xxx", "xxx", "xxx@mail.com", CustomerType.PERSON, account);
         account.setCustomer(customer);
-        assertThat(account.printCustomer(), is("xxx xxx@mail.com"));
+        assertEquals("xxx xxx@mail.com", account.printCustomer());
     }
 
     private Account getNormalAccount() {
